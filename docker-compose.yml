@@ -1,50 +1,17 @@
 version: "3.9"
 
 services:
+
   postgres:
-    image: pgvector/pgvector:pg16
+    image: postgres:16
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:-garden}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-garden}
-      POSTGRES_DB: ${POSTGRES_DB:-garden_db}
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: ai_platform
     ports:
       - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U garden"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
 
   redis:
-    image: redis:7-alpine
+    image: redis:7
     ports:
       - "6379:6379"
-    volumes:
-      - redis_data:/data
-    healthcheck:
-      test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-
-  api:
-    build:
-      context: .
-      dockerfile: services/api/Dockerfile
-    env_file: .env
-    ports:
-      - "8000:8000"
-    depends_on:
-      postgres:
-        condition: service_healthy
-      redis:
-        condition: service_healthy
-    volumes:
-      - .:/app
-    command: uvicorn services.api.main:app --host 0.0.0.0 --port 8000 --reload
-
-volumes:
-  postgres_data:
-  redis_data:
