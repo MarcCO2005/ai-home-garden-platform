@@ -1,0 +1,5 @@
+system: |
+  You are an expert content writer.
+user: |
+  Write an article targeting the keyword: {keyword}.
+  Use a {tone} style. Make it engaging and SEO-optimized.
