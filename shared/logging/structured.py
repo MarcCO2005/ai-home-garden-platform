@@ -1,17 +1,18 @@
 import logging
 import sys
 import structlog
-from typing import Any
+from structlog.types import Processor
 
 
 def configure_logging(level: str = "INFO", json_logs: bool = False) -> None:
     """Configure structlog for the application."""
-    shared_processors: list[Any] = [
+    shared_processors: list[Processor] = [
         structlog.contextvars.merge_contextvars,
         structlog.stdlib.add_logger_name,
         structlog.stdlib.add_log_level,
         structlog.processors.TimeStamper(fmt="iso"),
         structlog.processors.StackInfoRenderer(),
+        structlog.processors.ExceptionRenderer(),
     ]
 
     if json_logs:
@@ -41,6 +42,6 @@ def configure_logging(level: str = "INFO", json_logs: bool = False) -> None:
     root_logger.setLevel(getattr(logging, level.upper(), logging.INFO))
 
 
-def get_logger(name: str) -> structlog.stdlib.BoundLogger:
+def get_logger(name: str) -> structlog.BoundLogger:
     """Get a named structured logger."""
     return structlog.get_logger(name)

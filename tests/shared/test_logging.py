@@ -19,4 +19,5 @@ def test_configure_logging_sets_json_renderer_in_production(capsys):
     configure_logging(level="INFO", json_logs=True)
     logger = get_logger("test")
     logger.info("test event", key="value")
-    # Just verify no exception raised; output format tested in integration
+    captured = capsys.readouterr()
+    assert captured.out.strip().startswith("{")
