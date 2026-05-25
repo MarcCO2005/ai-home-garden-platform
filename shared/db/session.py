@@ -3,7 +3,7 @@ from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sess
 
 DATABASE_URL = os.environ.get(
     "DATABASE_URL",
-    "postgresql+asyncpg://garden:garden@localhost:5432/garden_db",
+    "postgresql+asyncpg://postgres:changeme@db.drspefytlqtkingxgndi.supabase.co:5432/postgres",
 )
 
 engine = create_async_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
