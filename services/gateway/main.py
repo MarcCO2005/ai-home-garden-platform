@@ -1,0 +1,30 @@
+from contextlib import asynccontextmanager
+from fastapi import FastAPI
+from shared.logging.structured import configure_logging, get_logger
+from services.gateway.config import get_settings
+from services.gateway.routers import health
+
+logger = get_logger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    settings = get_settings()
+    configure_logging(level=settings.log_level)
+    logger.info("gateway.startup", env=settings.app_env, version=settings.version)
+    yield
+    logger.info("gateway.shutdown")
+
+
+def create_app() -> FastAPI:
+    settings = get_settings()
+    app = FastAPI(
+        title="AI Home & Garden Platform API",
+        version=settings.version,
+        lifespan=lifespan,
+    )
+    app.include_router(health.router)
+    return app
+
+
+app = create_app()
