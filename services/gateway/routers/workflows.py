@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from shared.db.models import WorkflowRun
 from shared.schemas.workflow import WorkflowRunCreate, WorkflowRunRead
-from services.gateway.dependencies import get_db, require_api_key
+from services.gateway.dependencies import get_db, require_api_key, get_arq_pool
 
 router = APIRouter(prefix="/workflows", tags=["workflows"])
 
@@ -21,7 +21,7 @@ async def get_run_by_id(db: AsyncSession, run_id: uuid.UUID) -> Optional[Workflo
 
 
 async def insert_run(db: AsyncSession, data: WorkflowRunCreate) -> WorkflowRun:
-    run = WorkflowRun(**data.model_dump())
+    run = WorkflowRun(**data.model_dump(exclude={"keywords"}))
     db.add(run)
     await db.commit()
     await db.refresh(run)
@@ -35,8 +35,14 @@ async def list_workflow_runs(db: AsyncSession = Depends(get_db)):
 
 @router.post("", response_model=WorkflowRunRead, status_code=status.HTTP_201_CREATED,
              dependencies=[Depends(require_api_key)])
-async def create_workflow_run(payload: WorkflowRunCreate, db: AsyncSession = Depends(get_db)):
-    return await insert_run(db, payload)
+async def create_workflow_run(
+    payload: WorkflowRunCreate,
+    db: AsyncSession = Depends(get_db),
+    arq_pool=Depends(get_arq_pool),
+):
+    run = await insert_run(db, payload)
+    await arq_pool.enqueue_job("run_content_pipeline", str(run.id), payload.keywords)
+    return run
 
 
 @router.get("/{run_id}", response_model=WorkflowRunRead, dependencies=[Depends(require_api_key)])

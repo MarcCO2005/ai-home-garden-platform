@@ -7,6 +7,7 @@ from shared.schemas.base import BaseSchema
 class WorkflowRunCreate(BaseSchema):
     graph_name: str
     status: str = "pending"
+    keywords: list[str] = []
 
 
 class WorkflowRunRead(BaseSchema):
