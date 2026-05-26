@@ -4,6 +4,17 @@ from unittest.mock import AsyncMock, MagicMock, patch
 from services.worker.jobs import run_content_pipeline
 
 
+def test_worker_settings_declares_run_content_pipeline():
+    from services.worker.settings import WorkerSettings
+    fn_names = [f.__name__ for f in WorkerSettings.functions]
+    assert "run_content_pipeline" in fn_names
+
+
+def test_worker_settings_has_redis_settings():
+    from services.worker.settings import WorkerSettings
+    assert WorkerSettings.redis_settings is not None
+
+
 def make_ctx():
     mock_db = AsyncMock()
     mock_db.__aenter__ = AsyncMock(return_value=mock_db)
