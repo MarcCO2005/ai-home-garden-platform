@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from shared.logging.structured import configure_logging, get_logger
 from services.gateway.config import get_settings
 from services.gateway.middleware.logging import RequestLoggingMiddleware
-from services.gateway.routers import health, articles, workflows
+from services.gateway.routers import health, articles, workflows, ws
 
 logger = get_logger(__name__)
 
@@ -28,6 +28,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router)
     app.include_router(articles.router)
     app.include_router(workflows.router)
+    app.include_router(ws.router)
     return app
 
 
