@@ -2,6 +2,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from shared.logging.structured import configure_logging, get_logger
 from services.gateway.config import get_settings
+from services.gateway.middleware.logging import RequestLoggingMiddleware
 from services.gateway.routers import health
 
 logger = get_logger(__name__)
@@ -23,6 +24,7 @@ def create_app() -> FastAPI:
         version=settings.version,
         lifespan=lifespan,
     )
+    app.add_middleware(RequestLoggingMiddleware)
     app.include_router(health.router)
     return app
 
