@@ -14,6 +14,7 @@ def make_mock_db():
     mock_result.scalar_one.return_value = mock_run
     db.execute = AsyncMock(return_value=mock_result)
     db.commit = AsyncMock()
+    db.add = MagicMock()  # synchronous in SQLAlchemy
     return db, mock_run
 
 

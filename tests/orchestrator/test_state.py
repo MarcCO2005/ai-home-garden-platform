@@ -15,4 +15,5 @@ def test_make_initial_state_returns_required_keys():
     assert state["quality_score"] is None
     assert state["validation_passed"] is False
     assert state["status"] == "started"
+    assert state["semantic_keywords"] == []
     assert state["errors"] == []

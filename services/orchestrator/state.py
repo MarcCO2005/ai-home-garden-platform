@@ -5,6 +5,7 @@ class ContentPipelineState(TypedDict):
     workflow_run_id: str
     keywords: list[str]
     target_keyword: Optional[str]
+    semantic_keywords: list[str]
     article_title: Optional[str]
     article_content: Optional[str]
     article_slug: Optional[str]
@@ -20,6 +21,7 @@ def make_initial_state(workflow_run_id: str, keywords: list[str]) -> ContentPipe
         workflow_run_id=workflow_run_id,
         keywords=keywords,
         target_keyword=None,
+        semantic_keywords=[],
         article_title=None,
         article_content=None,
         article_slug=None,
